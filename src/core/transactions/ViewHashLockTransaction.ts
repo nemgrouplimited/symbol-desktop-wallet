@@ -19,6 +19,9 @@ import { HashLockTransaction } from 'symbol-sdk';
 import { TransactionView } from './TransactionView';
 import { AttachedMosaic } from '@/services/MosaicService';
 import { TransactionDetailItem } from '@/core/transactions/TransactionDetailItem';
+import { NetworkConfigurationModel } from '@/core/database/entities/NetworkConfigurationModel';
+import { TimeHelpers } from '@/core/utils/TimeHelpers';
+import i18n from '@/language';
 
 // eslint-disable-next-line max-len
 export class ViewHashLockTransaction extends TransactionView<HashLockTransaction> {
@@ -37,7 +40,7 @@ export class ViewHashLockTransaction extends TransactionView<HashLockTransaction
                 value: attachedMosaic,
                 isMosaic: true,
             },
-            { key: 'duration', value: this.transaction.duration.compact() },
+            { key: 'duration', value: this.formatDuration() },
         ];
         // Before the transactions are signed (the confirmation preview), the hash lock locks the hash of an aggregate signed
         // by a temporary account: the aggregate that is announced gets another hash, so the hash is shown only once announced
@@ -48,5 +51,15 @@ export class ViewHashLockTransaction extends TransactionView<HashLockTransaction
             });
         }
         return items;
+    }
+
+    /**
+     * The duration in blocks, as signed, then as a time, as a Ledger device shows it
+     */
+    private formatDuration(): string {
+        const durationInBlocks = this.transaction.duration.compact();
+        const networkConfiguration: NetworkConfigurationModel = this.$store.getters['network/networkConfiguration'];
+        const relativeTime = TimeHelpers.durationToRelativeTime(durationInBlocks, networkConfiguration.blockGenerationTargetTime).trim();
+        return `${durationInBlocks} ${i18n.t('blocks')} (${relativeTime})`;
     }
 }

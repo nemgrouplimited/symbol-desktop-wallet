@@ -71,6 +71,11 @@ export class ViewNamespaceRegistrationTransaction extends TransactionView<Namesp
                 key: 'parent_namespace',
                 value: rootNamespaceName,
             },
+            // the id that is signed, and that a Ledger device shows: the name is known only for owned namespaces
+            {
+                key: 'parent_namespace_id',
+                value: transaction.parentId.toHex(),
+            },
             {
                 key: 'estimated_rental_fee',
                 value: {
