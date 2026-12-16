@@ -128,4 +128,31 @@ describe('pages/AccountDetailsPage', () => {
             await runAccountMultisigGraphTest(currentAccount, currentSigner, shouldComponentBeShown);
         });
     });
+
+    describe('errorNotificationHandler()', () => {
+        const runErrorNotificationTest = (errorCode: number | string, expectedMessage: string) => {
+            test(`shows ${expectedMessage} for the error code ${errorCode}`, async () => {
+                // Arrange:
+                const wrapper = getAccountDetailsPageWrapper({});
+                const component = wrapper.vm as AccountDetailsPageTs;
+                await component.$nextTick();
+                const mockDispatch = jest.fn();
+                component.$store.dispatch = mockDispatch;
+
+                // Act:
+                component['errorNotificationHandler']({ errorCode });
+
+                // Assert:
+                expect(mockDispatch).toHaveBeenCalledTimes(1);
+                expect(mockDispatch).toHaveBeenCalledWith('notification/ADD_ERROR', expectedMessage);
+            });
+        };
+
+        runErrorNotificationTest('ledger_not_using_xym_app', 'ledger_not_using_xym_app');
+        runErrorNotificationTest(27264, 'ledger_invalid_request');
+        runErrorNotificationTest(27265, 'ledger_invalid_path');
+        runErrorNotificationTest(27267, 'ledger_device_error');
+        runErrorNotificationTest(26369, 'ledger_too_many_fields');
+        runErrorNotificationTest(27013, 'ledger_user_reject_request');
+    });
 });
