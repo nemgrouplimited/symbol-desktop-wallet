@@ -175,8 +175,20 @@ export default class FinalizeTs extends Vue {
                 case 27906: // 0x6d02: Symbol app not open (dashboard, newer firmware)
                     this.$store.dispatch('notification/ADD_ERROR', 'ledger_not_opened_app');
                     return;
-                case 27264:
+                case 'ledger_not_using_xym_app': // the reply is not a Symbol public key
                     this.$store.dispatch('notification/ADD_ERROR', 'ledger_not_using_xym_app');
+                    return;
+                case 27264: // 0x6a80: request data refused by the Symbol app
+                    this.$store.dispatch('notification/ADD_ERROR', 'ledger_invalid_request');
+                    return;
+                case 27265: // 0x6a81: derivation path or network refused by the Symbol app
+                    this.$store.dispatch('notification/ADD_ERROR', 'ledger_invalid_path');
+                    return;
+                case 27267: // 0x6a83: key derivation or signing failed on the device
+                    this.$store.dispatch('notification/ADD_ERROR', 'ledger_device_error');
+                    return;
+                case 26369: // 0x6701: too many fields for the device review
+                    this.$store.dispatch('notification/ADD_ERROR', 'ledger_too_many_fields');
                     return;
                 case 27013:
                     this.$store.dispatch('notification/ADD_ERROR', 'ledger_user_reject_request');

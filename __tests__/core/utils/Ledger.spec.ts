@@ -161,6 +161,47 @@ describe('core/utils/Ledger', () => {
         runCosignatureRequestTest(2);
     });
 
+    describe('getAccount()', () => {
+        const publicKey = Buffer.alloc(32, 0xcd);
+        const statusOk = Buffer.from('9000', 'hex');
+
+        const createAccountLedger = (response: Buffer) => {
+            const transport = {
+                decorateAppAPIMethods: jest.fn(),
+                send: jest.fn().mockResolvedValue(response),
+            };
+            return new SymbolLedger(transport, 'XYM');
+        };
+
+        test('returns the public key of a reply with a 32-byte key', async () => {
+            // Arrange:
+            const ledger = createAccountLedger(Buffer.concat([Buffer.from([32]), publicKey, statusOk]));
+
+            // Act:
+            const result = await ledger.getAccount(path, NetworkType.MAIN_NET, false, false, false);
+
+            // Assert:
+            expect(result.publicKey).toEqual(publicKey.toString('hex'));
+        });
+
+        const runNotSymbolKeyTest = (description: string, response: Buffer) => {
+            test(`throws ledger_not_using_xym_app when ${description}`, async () => {
+                // Arrange:
+                const ledger = createAccountLedger(response);
+
+                // Act + Assert:
+                await expect(ledger.getAccount(path, NetworkType.MAIN_NET, false, false, false)).rejects.toEqual({
+                    id: 'ledger_not_using_xym_app',
+                });
+            });
+        };
+
+        runNotSymbolKeyTest('the reply holds only the status word', statusOk);
+        runNotSymbolKeyTest('the key length is 31', Buffer.concat([Buffer.from([31]), publicKey.slice(0, 31), statusOk]));
+        runNotSymbolKeyTest('the key length is 33', Buffer.concat([Buffer.from([33]), publicKey, Buffer.from([0]), statusOk]));
+        runNotSymbolKeyTest('the key length is 65', Buffer.concat([Buffer.from([65]), Buffer.alloc(65, 0x04), statusOk]));
+    });
+
     describe('getAggregateData()', () => {
         test('returns the data from the version byte to the end of the embedded transactions', () => {
             // Arrange:
