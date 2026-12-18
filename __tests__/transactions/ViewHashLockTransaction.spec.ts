@@ -52,7 +52,7 @@ describe('transactions/ViewHashLockTransaction', () => {
 
     beforeEach(() => {
         const networkConfig = new NetworkConfigurationModel();
-        Object.assign(networkConfig, { epochAdjustment });
+        Object.assign(networkConfig, { epochAdjustment, blockGenerationTargetTime: 30 });
         store.getters['network/networkConfiguration'] = networkConfig;
     });
 
@@ -79,6 +79,17 @@ describe('transactions/ViewHashLockTransaction', () => {
 
             // Assert:
             expect(view.detailItems.map((item) => item.key)).toEqual(['locked_mosaic', 'duration']);
+        });
+
+        test('show the duration in blocks, then as a time', () => {
+            // Arrange: 5760 blocks of 30 seconds
+            const hashLock = createHashLock(createSignedAggregate());
+
+            // Act:
+            const view = new ViewHashLockTransaction(store, hashLock);
+
+            // Assert:
+            expect(view.detailItems[1].value).toBe('5760 blocks (2 d 0 h 0 m)');
         });
     });
 });
